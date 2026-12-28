@@ -3,7 +3,7 @@
 - **Classificação:** feature
 - **Branch:** `feature/tela-de-categorias`, criada a partir da `main`
 - **Protótipo:** `docs/prototipos/tela-de-categorias.html`
-- **Situação:** concluída em 2026-12-28; aguarda validação manual e integração à `main`
+- **Situação:** concluída em 2026-12-28; validada manualmente pelo usuário e integrada à `main`
 
 ## 1. Entendimento
 
