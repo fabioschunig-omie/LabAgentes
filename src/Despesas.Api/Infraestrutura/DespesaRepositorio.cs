@@ -28,6 +28,6 @@ public sealed class DespesaRepositorio(DespesasDbContext contexto) : IDespesaRep
             .Include(d => d.Categoria)
             .Where(d => d.Data >= inicio && d.Data <= fim)
             .OrderBy(d => d.Data)
-            .ThenBy(d => d.Id)
+            .ThenBy(d => d.CategoriaId)
             .ToListAsync(ct);
 }
