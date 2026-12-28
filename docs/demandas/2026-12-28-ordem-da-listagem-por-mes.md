@@ -2,7 +2,7 @@
 
 - **Classificação:** bug
 - **Branch:** `fix/ordem-da-listagem-por-mes`, criada a partir de `debito/ajuste-listagem-por-mes`
-- **Situação:** concluída em 2026-12-28; aguarda validação manual do usuário. O sumiço relatado era fictício e foi encerrado (seção 9)
+- **Situação:** concluída em 2026-12-28; integrada à `main`. Validação manual dispensada pelo usuário. O sumiço relatado era fictício e foi encerrado (seção 9)
 
 ## 1. Entendimento
 
@@ -130,8 +130,7 @@ A API não exclui despesas, por isso o roteiro usa um banco temporário. No Powe
 
 ### Pendências
 
-- **Branch `debito/ajuste-listagem-por-mes`:** ainda contém o defeito. Excluir depois que esta branch
-  for integrada.
+Nenhuma.
 
 ## 9. Adendos
 
@@ -143,3 +142,7 @@ A API não exclui despesas, por isso o roteiro usa um banco temporário. No Powe
   a pendência.
 - **2026-12-28, comentário do teste novo:** corrigido. O anterior dizia que, sem a verificação dos ids,
   a ordem por categoria poderia coincidir com a de cadastro, o que as categorias intercaladas impedem.
+- **2026-12-28, integração:** merge na `main` no commit 1819f7a, com 169 testes aprovados. As branches
+  `debito/ajuste-listagem-por-mes` e `fix/ordem-da-listagem-por-mes` foram excluídas.
+- **2026-12-28, validação manual:** dispensada pelo usuário e não executada. O roteiro da seção 8 fica
+  como referência.
