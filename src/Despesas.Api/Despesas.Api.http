@@ -2,3 +2,41 @@
 
 GET {{Despesas.Api_HostAddress}}/saude
 Accept: application/json
+
+### Cadastrar categoria
+POST {{Despesas.Api_HostAddress}}/categorias
+Content-Type: application/json
+
+{
+  "nome": "Alimentação"
+}
+
+### Listar categorias
+GET {{Despesas.Api_HostAddress}}/categorias
+Accept: application/json
+
+### Cadastrar despesa (use o id devolvido no cadastro da categoria)
+POST {{Despesas.Api_HostAddress}}/despesas
+Content-Type: application/json
+
+{
+  "descricao": "Almoço",
+  "valor": 45.90,
+  "data": "2026-12-10",
+  "categoriaId": 1
+}
+
+### Listar despesas do mês
+GET {{Despesas.Api_HostAddress}}/despesas?mes=2026-12
+Accept: application/json
+
+### Renomear categoria
+PUT {{Despesas.Api_HostAddress}}/categorias/1
+Content-Type: application/json
+
+{
+  "nome": "Mercado"
+}
+
+### Excluir categoria (retorna 409 se houver despesas vinculadas)
+DELETE {{Despesas.Api_HostAddress}}/categorias/1

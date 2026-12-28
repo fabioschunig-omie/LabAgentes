@@ -11,6 +11,9 @@ Use sempre o `dotnet.cmd` da raiz. O `dotnet` do PATH desta máquina não tem SD
 - Testar: `./dotnet.cmd test`
 - Um teste: `./dotnet.cmd test --filter "FullyQualifiedName~NomeDoTeste"`
 - Executar: `./dotnet.cmd run --project src/Despesas.Api` (http://localhost:5233)
+- Restaurar o `dotnet-ef`: `./dotnet.cmd tool restore`
+- Criar migration, sempre que uma entidade ou o mapeamento mudar:
+  `./dotnet.cmd tool run dotnet-ef migrations add <Nome> --project src/Despesas.Api --output-dir Infraestrutura/Migracoes`
 
 Compilar e rodar testes por linha de comando é permitido e esperado neste projeto.
 Encerre a API depois de usá-la: em execução, ela bloqueia as DLLs e o build falha.
@@ -21,8 +24,20 @@ Encerre a API depois de usá-la: em execução, ela bloqueia as DLLs e o build f
 - `tests/Despesas.Testes`: testes unitários e de integração
 - `docs/demandas`: um arquivo por demanda, com plano, decisões e resultado (memória técnica)
 
-A arquitetura interna ainda não foi definida. Decisões desse tipo entram no plano da
-demanda, com prós e contras, e são aprovadas pelo usuário.
+A API é um único projeto em camadas, uma pasta para cada:
+
+- `Dominio`: entidades e regras próprias delas
+- `Aplicacao`: serviços, validadores, interfaces de repositório e `Resultado`. Não conhece
+  HTTP, EF Core nem SQLite
+- `Infraestrutura`: `DbContext`, repositórios, migrations e tradução dos erros do banco
+- `Endpoints`: rotas (Minimal API), respostas e conversão de `Resultado` em HTTP
+
+`Endpoints` e `Infraestrutura` dependem de `Aplicacao`, que depende de `Dominio`. Só os
+repositórios têm interface. Casos esperados (inválido, não encontrado, conflito) voltam em
+`Resultado`, sem exceção.
+
+Mudanças de arquitetura entram no plano da demanda, com prós e contras, e são aprovadas
+pelo usuário.
 
 ## Convenções
 
