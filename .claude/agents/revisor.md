@@ -16,8 +16,10 @@ Procure, nesta ordem:
 1. Critério de aceite não atendido ou alteração fora do plano.
 2. Bugs: nulos, limites, concorrência, transações, `async` incorreto, descarte de recursos.
 3. Segurança: entrada não validada, injeção, dados sensíveis em log ou resposta.
-4. Testes que passariam mesmo com o código errado.
-5. Violações de SOLID e DRY que causem um problema concreto, e do CLAUDE.md.
+4. Em telas: texto do usuário ou da API inserido como HTML, erro da API que o usuário não vê,
+   envio repetido por clique duplo, ação impossível pelo teclado e diferença do protótipo.
+5. Testes que passariam mesmo com o código errado.
+6. Violações de SOLID e DRY que causem um problema concreto, e do CLAUDE.md.
 
 Confirme cada apontamento no código antes de relatar. Preferência de estilo não é problema.
 

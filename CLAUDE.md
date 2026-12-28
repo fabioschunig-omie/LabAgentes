@@ -18,11 +18,21 @@ Use sempre o `dotnet.cmd` da raiz. O `dotnet` do PATH desta máquina não tem SD
 Compilar e rodar testes por linha de comando é permitido e esperado neste projeto.
 Encerre a API depois de usá-la: em execução, ela bloqueia as DLLs e o build falha.
 
+O banco `src/Despesas.Api/despesas.db` é do usuário. Agentes que executam a API usam um banco
+temporário e outra porta (Bash):
+
+    ConnectionStrings__Despesas="Data Source=$(cygpath -m "$TEMP")/labagentes-tela.db;Foreign Keys=True" ./dotnet.cmd run --project src/Despesas.Api -- --urls http://localhost:5240
+
+Antes de começar, apague `labagentes-tela.db*` da pasta temporária. Para encerrar (PowerShell):
+
+    Stop-Process -Id (Get-NetTCPConnection -LocalPort 5240 -State Listen | Select-Object -First 1).OwningProcess
+
 ## Estrutura
 
 - `src/Despesas.Api`: a API
 - `tests/Despesas.Testes`: testes unitários e de integração
 - `docs/demandas`: um arquivo por demanda, com plano, decisões e resultado (memória técnica)
+- `docs/prototipos`: protótipos de tela aprovados. São referência, não código de produção
 
 A API é um único projeto em camadas, uma pasta para cada:
 
