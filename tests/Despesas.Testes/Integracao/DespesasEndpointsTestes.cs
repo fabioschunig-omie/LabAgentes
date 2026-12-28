@@ -296,7 +296,7 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
     public async Task Listar_MesmoDiaComCategoriasDiferentes_RetornaPorOrdemDeCadastro()
     {
         var transporte = await _cliente.CadastrarCategoriaAsync("Transporte");
-        // Sem isso, a ordem por categoria poderia coincidir com a de cadastro.
+        // Premissa: por categoria, a ordem do dia 05 seria C, B, A, e não a de cadastro (B, C, A).
         Assert.True(_categoria.Id < transporte.Id);
 
         var d = await _cliente.CadastrarDespesaAsync(_categoria.Id, "2026-12-20", "D");

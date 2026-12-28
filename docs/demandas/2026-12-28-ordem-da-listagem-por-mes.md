@@ -2,7 +2,7 @@
 
 - **Classificação:** bug
 - **Branch:** `fix/ordem-da-listagem-por-mes`, criada a partir de `debito/ajuste-listagem-por-mes`
-- **Situação:** concluída em 2026-12-28; aguarda validação manual do usuário. O sumiço relatado segue pendente
+- **Situação:** concluída em 2026-12-28; aguarda validação manual do usuário. O sumiço relatado era fictício e foi encerrado (seção 9)
 
 ## 1. Entendimento
 
@@ -69,7 +69,10 @@ executa. O teste de integração usa a API com SQLite em memória, via `FabricaA
 | A branch `debito` ser integrada sem este fix | O defeito chega à `main`. Integrar esta branch, que já contém aquele commit |
 | API em execução bloquear as DLLs | O build falha com arquivo em uso. O usuário encerra a API |
 
-## 7. Pendência: sumiço de despesas
+## 7. Sumiço de despesas (encerrado)
+
+> Encerrado em 2026-12-28: o relato era fictício (seção 9). O texto abaixo fica como histórico da
+> investigação. Não há dados a coletar.
 
 **Verificado, sem reproduzir:**
 
@@ -127,8 +130,16 @@ A API não exclui despesas, por isso o roteiro usa um banco temporário. No Powe
 
 ### Pendências
 
-- **Sumiço de despesas:** retomar com os dados da seção 7.
-- **Comentário do teste novo:** ele diz que, sem a verificação dos ids, a ordem por categoria poderia
-  coincidir com a de cadastro. Não poderia, pois as categorias estão intercaladas. Não afeta o resultado.
 - **Branch `debito/ajuste-listagem-por-mes`:** ainda contém o defeito. Excluir depois que esta branch
   for integrada.
+
+## 9. Adendos
+
+- **2026-12-28, origem do defeito:** o commit 278d7b7 foi um exercício de caça ao bug, pedido pelo
+  usuário. O defeito foi inserido de propósito, e era o único.
+- **2026-12-28, sumiço encerrado:** o usuário confirmou que o relato era fictício, criado para simular
+  alguém descrevendo um bug de forma genérica. Não há defeito conhecido que faça despesas sumirem da
+  listagem, e nada precisa ser investigado. Isso substitui a D1 e o que as seções 1, 6 e 8 dizem sobre
+  a pendência.
+- **2026-12-28, comentário do teste novo:** corrigido. O anterior dizia que, sem a verificação dos ids,
+  a ordem por categoria poderia coincidir com a de cadastro, o que as categorias intercaladas impedem.
