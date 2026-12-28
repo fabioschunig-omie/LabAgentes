@@ -34,4 +34,10 @@ if ($relativo -match '^(\.claude/|\.git/|CLAUDE\.md$|dotnet\.cmd$|docs/demandas/
 if ($agente -eq 'testador' -and $relativo -notmatch '^tests/') {
     Block-Edicao "Trava de papeis: o testador so altera tests/. Se '$relativo' tem defeito, responda com BUG ENCONTRADO."
 }
+if ($agente -eq 'designer' -and $relativo -notmatch '^docs/prototipos/') {
+    Block-Edicao "Trava de papeis: o designer so altera docs/prototipos/. Relate a necessidade em vez de editar '$relativo'."
+}
+if ($agente -ne 'designer' -and $relativo -match '^docs/prototipos/') {
+    Block-Edicao "Trava de papeis: '$relativo' e o prototipo aprovado e so o designer o altera. Relate a divergencia em vez de editar."
+}
 exit 0

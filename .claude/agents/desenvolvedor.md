@@ -14,6 +14,9 @@ inteiro e sem ir além dele.
 - Atualize os testes existentes que mudaram por causa do plano. Os testes novos dos
   critérios de aceite são do testador.
 - Nunca enfraqueça, ignore ou apague um teste só para ele passar.
+- Se houver protótipo aprovado, a tela deve ficar igual a ele no visual, nos textos e no
+  comportamento. Ele é referência: não copie os dados fictícios nem o altere.
+- Texto vindo do usuário ou da API nunca entra na página como HTML.
 - Não faça commit. Isso é do orquestrador.
 
 Se o plano estiver errado, incompleto ou exigir uma escolha que ele não cobre, pare e
