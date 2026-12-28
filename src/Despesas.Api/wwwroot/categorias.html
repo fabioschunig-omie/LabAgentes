@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categorias</title>
+<link rel="stylesheet" href="/categorias.css">
+<script src="/categorias.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Categorias</h1>
+
+  <form id="cadastro" novalidate autocomplete="off">
+    <label for="nome-novo">Nome</label>
+    <div class="linha-do-campo">
+      <input id="nome-novo" type="text" aria-describedby="erro-do-cadastro">
+      <button class="principal">Cadastrar</button>
+    </div>
+    <p id="erro-do-cadastro" class="erro" role="alert"></p>
+  </form>
+
+  <div class="avisos">
+    <p id="mensagem" role="status"></p>
+    <p id="carregando" hidden>Carregando categorias...</p>
+  </div>
+
+  <ul id="categorias" aria-label="Categorias"></ul>
+
+  <p id="vazio" class="painel" hidden>Nenhuma categoria cadastrada.</p>
+
+  <div id="falha-da-lista" class="painel" hidden>
+    <p id="texto-da-falha" role="alert"></p>
+    <button id="tentar-de-novo" type="button">Tentar de novo</button>
+  </div>
+</main>
+
+<dialog id="confirmacao" aria-labelledby="pergunta" aria-describedby="aviso-da-exclusao">
+  <h2 id="pergunta"></h2>
+  <p id="aviso-da-exclusao">Esta ação não pode ser desfeita.</p>
+  <p id="erro-da-exclusao" class="erro" role="alert"></p>
+  <div class="acoes">
+    <button id="fechar" type="button" autofocus>Cancelar</button>
+    <button id="confirmar" type="button" class="perigo">Excluir</button>
+  </div>
+</dialog>
+</body>
+</html>

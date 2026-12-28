@@ -146,3 +146,5 @@ Nenhuma.
   `debito/ajuste-listagem-por-mes` e `fix/ordem-da-listagem-por-mes` foram excluídas.
 - **2026-12-28, validação manual:** dispensada pelo usuário e não executada. O roteiro da seção 8 fica
   como referência.
+- **2026-12-28, endereços:** a API passou para baixo de `/api`. O CA1 e o roteiro da seção 8 agora usam
+  `/api/despesas` e `/api/categorias`. Detalhes em `2026-12-28-tela-de-categorias.md`.

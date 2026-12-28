@@ -362,3 +362,7 @@ Os passos do plano foram implementados, e os 37 critérios de aceite têm teste 
 - **2026-12-28, ordem no mesmo dia:** a D10 e o CA30 valem também entre categorias diferentes. O teste
   original usava uma só categoria e não percebeu a troca do desempate no commit 278d7b7. Correção e
   teste novo em `2026-12-28-ordem-da-listagem-por-mes.md`.
+- **2026-12-28, endereços e tela:** a API passou para baixo de `/api`: `/categorias` e `/despesas` agora
+  são `/api/categorias` e `/api/despesas`, e os endereços antigos deixaram de existir. `/categorias`
+  passou a ser a tela de categorias, que esta demanda deixava fora do escopo. Os endereços citados acima
+  são os da época. Detalhes em `2026-12-28-tela-de-categorias.md`.
