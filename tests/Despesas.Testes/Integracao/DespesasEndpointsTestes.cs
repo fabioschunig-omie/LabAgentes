@@ -291,6 +291,22 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
             despesas.Select(d => (d.Data, d.Descricao)));
     }
 
+    // CA30, com categorias diferentes no mesmo dia: a categoria não pode interferir na ordem.
+    [Fact]
+    public async Task Listar_MesmoDiaComCategoriasDiferentes_RetornaPorOrdemDeCadastro()
+    {
+        var transporte = await _cliente.CadastrarCategoriaAsync("Transporte");
+        // Premissa: por categoria, a ordem do dia 05 seria C, B, A, e não a de cadastro (B, C, A).
+        Assert.True(_categoria.Id < transporte.Id);
+
+        var d = await _cliente.CadastrarDespesaAsync(_categoria.Id, "2026-12-20", "D");
+        var b = await _cliente.CadastrarDespesaAsync(transporte.Id, "2026-12-05", "B");
+        var c = await _cliente.CadastrarDespesaAsync(_categoria.Id, "2026-12-05", "C");
+        var a = await _cliente.CadastrarDespesaAsync(transporte.Id, "2026-12-05", "A");
+
+        Assert.Equal([b, c, a, d], await _cliente.ListarDespesasAsync("2026-12"));
+    }
+
     // CA31
     [Theory]
     [InlineData("")]
