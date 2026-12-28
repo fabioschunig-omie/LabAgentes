@@ -2,7 +2,7 @@
 
 - **Classificação:** feature
 - **Branch:** `feature/cadastro-de-despesas`
-- **Situação:** concluída em 2026-12-28; commit local na branch, sem push nem merge
+- **Situação:** concluída e validada pelo usuário em 2026-12-28; integrada na `main` local
 
 ## 1. Entendimento
 
@@ -315,6 +315,8 @@ Os passos do plano foram implementados, e os 37 critérios de aceite têm teste 
 - **Conferência com a API real** (`dotnet run`, feita antes da correção da D22, que depois foi
   testada por HTTP só na suíte): cadastro, renomeação, exclusão, listagens e reinício com os
   dados mantidos.
+- **Validação do usuário** (2026-12-28): todos os endpoints testados com o Insomnia na API em
+  execução, com o código final. Tudo funcionando.
 - **Versões:** EF Core Sqlite, EF Core Design e `dotnet-ef` 10.0.16.
 
 ### Diferenças em relação ao plano
