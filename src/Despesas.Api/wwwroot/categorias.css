@@ -1,0 +1,147 @@
+:root {
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --texto: #1f2430;
+  --borda: #d9dce2;
+  --borda-campo: #767c88;
+  --destaque: #1f5fa8;
+  --destaque-forte: #174a84;
+  --perigo: #b3261e;
+  --perigo-forte: #8c1d17;
+  --bloqueado-fundo: #e6e8ec;
+  --bloqueado-texto: #535a67;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-padding: 4rem 0 1rem; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 1rem/1.5 system-ui, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 45rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+h1 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; }
+p { margin: 0; }
+
+/* Campos e botões */
+
+label { display: block; margin-bottom: .25rem; font-weight: 600; }
+
+.linha-do-campo { display: flex; gap: .5rem; }
+
+input {
+  width: 100%;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+}
+input[aria-invalid="true"] { border-color: var(--perigo); box-shadow: inset 0 0 0 1px var(--perigo); }
+
+button {
+  height: 2.5rem;
+  padding: 0 .875rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover { background: #eceff3; }
+
+/* A largura mínima evita que o botão mude de tamanho com "Salvando..." ou "Excluindo...". */
+.principal, .perigo { min-width: 7.5rem; color: #fff; font-weight: 600; }
+.principal { border-color: var(--destaque); background: var(--destaque); }
+.principal:hover { background: var(--destaque-forte); }
+.perigo { border-color: var(--perigo); background: var(--perigo); }
+.perigo:hover { background: var(--perigo-forte); }
+
+button[aria-disabled="true"],
+button[aria-disabled="true"]:hover {
+  border-color: var(--borda);
+  background: var(--bloqueado-fundo);
+  color: var(--bloqueado-texto);
+  cursor: not-allowed;
+}
+
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+.erro { color: var(--perigo); overflow-wrap: anywhere; }
+form .erro:not(:empty) { margin-top: .375rem; }
+
+/* Avisos da página. A altura reservada evita que a lista se mova, e a posição fixa no topo
+   mantém o aviso visível depois de renomear um item no fim de uma lista longa. */
+
+.avisos {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: .5rem 0;
+  pointer-events: none;
+}
+#mensagem:not(:empty) {
+  margin-right: 1rem;
+  padding: .375rem .75rem;
+  border: 1px solid #9ccbb0;
+  border-radius: 6px;
+  background: #e8f5ed;
+  color: #17573a;
+}
+#mensagem.falha:not(:empty) { border-color: #e6b0ac; background: #fdeeed; color: var(--perigo-forte); }
+
+/* Lista */
+
+ul { margin: 0; padding: 0; list-style: none; }
+ul:not(:empty), .painel {
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+.painel { padding: 1.5rem 1rem; }
+#falha-da-lista button { margin-top: 1rem; }
+
+li { padding: .625rem .625rem .625rem 1rem; }
+li + li { border-top: 1px solid var(--borda); }
+
+.categoria { display: flex; align-items: center; gap: 1rem; }
+.nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.acoes { display: flex; gap: .5rem; }
+
+/* Confirmação */
+
+dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  box-shadow: 0 12px 40px rgb(0 0 0 / .3);
+}
+dialog::backdrop { background: rgb(20 24 33 / .55); }
+dialog h2 { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere; }
+.edicao .acoes { margin: .5rem 0 .25rem; }
+dialog .acoes { justify-content: flex-end; margin-top: 1.5rem; }
+#aviso-da-exclusao:not([hidden]) + .erro:not(:empty) { margin-top: .75rem; }
+
+@media (max-width: 40rem) {
+  main { padding-top: 1.5rem; }
+}

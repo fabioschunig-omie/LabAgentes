@@ -23,13 +23,13 @@ internal static class ClienteDaApi
 
     public static async Task<CategoriaRecebida> CadastrarCategoriaAsync(this HttpClient cliente, string nome)
     {
-        using var resposta = await cliente.PostAsJsonAsync("/categorias", new { nome });
+        using var resposta = await cliente.PostAsJsonAsync("/api/categorias", new { nome });
         return await resposta.LerAsync<CategoriaRecebida>(HttpStatusCode.Created);
     }
 
     public static async Task<List<CategoriaRecebida>> ListarCategoriasAsync(this HttpClient cliente)
     {
-        using var resposta = await cliente.GetAsync("/categorias");
+        using var resposta = await cliente.GetAsync("/api/categorias");
         return await resposta.LerAsync<List<CategoriaRecebida>>(HttpStatusCode.OK);
     }
 
@@ -59,7 +59,7 @@ internal static class ClienteDaApi
     }
 
     public static Task<HttpResponseMessage> EnviarDespesaAsync(this HttpClient cliente, JsonObject corpo) =>
-        cliente.PostAsync("/despesas", Json(corpo.ToJsonString()));
+        cliente.PostAsync("/api/despesas", Json(corpo.ToJsonString()));
 
     public static async Task<DespesaRecebida> CadastrarDespesaAsync(
         this HttpClient cliente, int categoriaId, string data, string descricao = "Almoço")
@@ -74,7 +74,7 @@ internal static class ClienteDaApi
 
     public static async Task<List<DespesaRecebida>> ListarDespesasAsync(this HttpClient cliente, string mes)
     {
-        using var resposta = await cliente.GetAsync($"/despesas?mes={mes}");
+        using var resposta = await cliente.GetAsync($"/api/despesas?mes={mes}");
         return await resposta.LerAsync<List<DespesaRecebida>>(HttpStatusCode.OK);
     }
 

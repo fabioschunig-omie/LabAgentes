@@ -163,7 +163,7 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
     [Fact]
     public async Task Cadastrar_CorpoVazio_Retorna400()
     {
-        using var resposta = await _cliente.PostAsync("/despesas", Json(""));
+        using var resposta = await _cliente.PostAsync("/api/despesas", Json(""));
 
         await resposta.VerificarProblemaAsync(HttpStatusCode.BadRequest);
     }
@@ -172,7 +172,7 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
     [Fact]
     public async Task Cadastrar_ObjetoSemCampos_Retorna400ComErroNosQuatroCampos()
     {
-        using var resposta = await _cliente.PostAsync("/despesas", Json("{}"));
+        using var resposta = await _cliente.PostAsync("/api/despesas", Json("{}"));
 
         await resposta.VerificarErrosNosCamposAsync("descricao", "valor", "data", "categoriaId");
     }
@@ -269,7 +269,7 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
     {
         await _cliente.CadastrarDespesaAsync(_categoria.Id, "2026-12-10");
 
-        using var resposta = await _cliente.GetAsync("/despesas?mes=2026-11");
+        using var resposta = await _cliente.GetAsync("/api/despesas?mes=2026-11");
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal("[]", await resposta.Content.ReadAsStringAsync());
@@ -319,7 +319,7 @@ public sealed class DespesasEndpointsTestes : IAsyncLifetime
     [InlineData("?mes=abc")]
     public async Task Listar_MesAusenteOuInvalido_Retorna400ComErroEmMes(string consulta)
     {
-        using var resposta = await _cliente.GetAsync($"/despesas{consulta}");
+        using var resposta = await _cliente.GetAsync($"/api/despesas{consulta}");
 
         await resposta.VerificarErrosNosCamposAsync("mes");
     }

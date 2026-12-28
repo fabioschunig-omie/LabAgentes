@@ -1,7 +1,8 @@
 # LabAgentes
 
 Laboratório para praticar o desenvolvimento com uma equipe de agentes. O produto é uma
-API de controle de despesas: ASP.NET Core (.NET 10), SQLite e xUnit.
+API de controle de despesas, com uma tela de categorias: ASP.NET Core (.NET 10), SQLite, xUnit e
+HTML, CSS e JavaScript puros.
 
 ## Comandos
 
@@ -10,7 +11,8 @@ Use sempre o `dotnet.cmd` da raiz. O `dotnet` do PATH desta máquina não tem SD
 - Compilar: `./dotnet.cmd build`
 - Testar: `./dotnet.cmd test`
 - Um teste: `./dotnet.cmd test --filter "FullyQualifiedName~NomeDoTeste"`
-- Executar: `./dotnet.cmd run --project src/Despesas.Api` (http://localhost:5233)
+- Executar: `./dotnet.cmd run --project src/Despesas.Api` (API em http://localhost:5233/api,
+  tela em http://localhost:5233/categorias)
 - Restaurar o `dotnet-ef`: `./dotnet.cmd tool restore`
 - Criar migration, sempre que uma entidade ou o mapeamento mudar:
   `./dotnet.cmd tool run dotnet-ef migrations add <Nome> --project src/Despesas.Api --output-dir Infraestrutura/Migracoes`
@@ -41,6 +43,9 @@ A API é um único projeto em camadas, uma pasta para cada:
   HTTP, EF Core nem SQLite
 - `Infraestrutura`: `DbContext`, repositórios, migrations e tradução dos erros do banco
 - `Endpoints`: rotas (Minimal API), respostas e conversão de `Resultado` em HTTP
+- `wwwroot`: telas. Os arquivos ficam públicos e chamam a API por HTTP
+
+Rotas da API entram no grupo `/api`; telas ficam fora dele. `/saude` é a exceção.
 
 `Endpoints` e `Infraestrutura` dependem de `Aplicacao`, que depende de `Dominio`. Só os
 repositórios têm interface. Casos esperados (inválido, não encontrado, conflito) voltam em

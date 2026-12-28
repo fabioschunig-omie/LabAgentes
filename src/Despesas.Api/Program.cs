@@ -30,6 +30,13 @@ using (var escopo = app.Services.CreateScope())
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// no-cache: sem isso, o navegador pode manter uma versão antiga da tela após uma atualização.
+var arquivosDaTela = new StaticFileOptions
+{
+    OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
+};
+app.UseStaticFiles(arquivosDaTela);
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -38,8 +45,11 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/saude", () => Results.Ok(new { status = "ok" }))
     .WithName("ObterSaude");
 
-app.MapCategorias();
-app.MapDespesas();
+var api = app.MapGroup("/api");
+api.MapCategorias();
+api.MapDespesas();
+
+app.MapFallbackToFile("/categorias", "categorias.html", arquivosDaTela).ExcludeFromDescription();
 
 app.Run();
 

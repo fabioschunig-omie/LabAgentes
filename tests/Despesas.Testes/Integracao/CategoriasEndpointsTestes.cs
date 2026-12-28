@@ -20,13 +20,13 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     }
 
     private Task<HttpResponseMessage> RenomearAsync(int id, string nome) =>
-        _cliente.PutAsJsonAsync($"/categorias/{id}", new { nome });
+        _cliente.PutAsJsonAsync($"/api/categorias/{id}", new { nome });
 
     // CA1
     [Fact]
     public async Task Cadastrar_NomeValido_Retorna201ComIdENome()
     {
-        using var resposta = await _cliente.PostAsync("/categorias", Json("""{"nome":"Alimentação"}"""));
+        using var resposta = await _cliente.PostAsync("/api/categorias", Json("""{"nome":"Alimentação"}"""));
 
         var categoria = await resposta.LerAsync<CategoriaRecebida>(HttpStatusCode.Created);
         Assert.True(categoria.Id > 0);
@@ -38,7 +38,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [Fact]
     public async Task Listar_BancoNovo_Retorna200ComArrayVazio()
     {
-        using var resposta = await _cliente.GetAsync("/categorias");
+        using var resposta = await _cliente.GetAsync("/api/categorias");
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal("[]", await resposta.Content.ReadAsStringAsync());
@@ -63,7 +63,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [InlineData("""{"nome":"   "}""")]
     public async Task Cadastrar_NomeAusenteOuEmBranco_Retorna400ComErroEmNome(string corpo)
     {
-        using var resposta = await _cliente.PostAsync("/categorias", Json(corpo));
+        using var resposta = await _cliente.PostAsync("/api/categorias", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Empty(await _cliente.ListarCategoriasAsync());
@@ -82,7 +82,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [Fact]
     public async Task Cadastrar_NomeCom51Caracteres_Retorna400ComErroEmNome()
     {
-        using var resposta = await _cliente.PostAsJsonAsync("/categorias", new { nome = new string('a', 51) });
+        using var resposta = await _cliente.PostAsJsonAsync("/api/categorias", new { nome = new string('a', 51) });
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Empty(await _cliente.ListarCategoriasAsync());
@@ -117,7 +117,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     {
         var existente = await _cliente.CadastrarCategoriaAsync("Saúde");
 
-        using var resposta = await _cliente.PostAsJsonAsync("/categorias", new { nome = repetido });
+        using var resposta = await _cliente.PostAsJsonAsync("/api/categorias", new { nome = repetido });
 
         await resposta.VerificarProblemaAsync(HttpStatusCode.Conflict);
         Assert.Equal([existente], await _cliente.ListarCategoriasAsync());
@@ -148,7 +148,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
 
         Assert.Equal(["Lazer", "Mercado"], await _cliente.ListarNomesDasCategoriasAsync());
         await _cliente.CadastrarCategoriaAsync("alimentacao");
-        using var repetida = await _cliente.PostAsJsonAsync("/categorias", new { nome = "MERCADO" });
+        using var repetida = await _cliente.PostAsJsonAsync("/api/categorias", new { nome = "MERCADO" });
         await repetida.VerificarProblemaAsync(HttpStatusCode.Conflict);
     }
 
@@ -162,7 +162,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     {
         var original = await _cliente.CadastrarCategoriaAsync("Alimentação");
 
-        using var resposta = await _cliente.PutAsync($"/categorias/{original.Id}", Json(corpo));
+        using var resposta = await _cliente.PutAsync($"/api/categorias/{original.Id}", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Equal([original], await _cliente.ListarCategoriasAsync());
@@ -228,13 +228,13 @@ public sealed class CategoriasEndpointsTestes : IDisposable
         var excluida = await _cliente.CadastrarCategoriaAsync("Alimentação");
         var mantida = await _cliente.CadastrarCategoriaAsync("Lazer");
 
-        using var primeira = await _cliente.DeleteAsync($"/categorias/{excluida.Id}");
+        using var primeira = await _cliente.DeleteAsync($"/api/categorias/{excluida.Id}");
 
         Assert.Equal(HttpStatusCode.NoContent, primeira.StatusCode);
         Assert.Empty(await primeira.Content.ReadAsByteArrayAsync());
         Assert.Equal([mantida], await _cliente.ListarCategoriasAsync());
 
-        using var segunda = await _cliente.DeleteAsync($"/categorias/{excluida.Id}");
+        using var segunda = await _cliente.DeleteAsync($"/api/categorias/{excluida.Id}");
         await segunda.VerificarProblemaAsync(HttpStatusCode.NotFound);
     }
 
@@ -242,7 +242,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [Fact]
     public async Task Excluir_IdInexistente_Retorna404()
     {
-        using var resposta = await _cliente.DeleteAsync($"/categorias/{IdInexistente}");
+        using var resposta = await _cliente.DeleteAsync($"/api/categorias/{IdInexistente}");
 
         await resposta.VerificarProblemaAsync(HttpStatusCode.NotFound);
     }
@@ -254,7 +254,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
         var categoria = await _cliente.CadastrarCategoriaAsync("Alimentação");
         var despesa = await _cliente.CadastrarDespesaAsync(categoria.Id, "2026-12-10");
 
-        using var resposta = await _cliente.DeleteAsync($"/categorias/{categoria.Id}");
+        using var resposta = await _cliente.DeleteAsync($"/api/categorias/{categoria.Id}");
 
         await resposta.VerificarProblemaAsync(HttpStatusCode.Conflict);
         Assert.Equal([categoria], await _cliente.ListarCategoriasAsync());
@@ -266,7 +266,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     public async Task Excluir_CategoriaSemDespesas_LiberaONomeERecusaOIdNaDespesa()
     {
         var excluida = await _cliente.CadastrarCategoriaAsync("Alimentação");
-        using var exclusao = await _cliente.DeleteAsync($"/categorias/{excluida.Id}");
+        using var exclusao = await _cliente.DeleteAsync($"/api/categorias/{excluida.Id}");
         Assert.Equal(HttpStatusCode.NoContent, exclusao.StatusCode);
 
         var nova = await _cliente.CadastrarCategoriaAsync("alimentacao");
@@ -282,7 +282,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [InlineData("""{"nome":"\uFFFE"}""")]
     public async Task Cadastrar_NomeComUnicodeInvalido_Retorna400SemGravar(string corpo)
     {
-        using var resposta = await _cliente.PostAsync("/categorias", Json(corpo));
+        using var resposta = await _cliente.PostAsync("/api/categorias", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Empty(await _cliente.ListarCategoriasAsync());
@@ -296,7 +296,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     {
         var original = await _cliente.CadastrarCategoriaAsync("Alimentação");
 
-        using var resposta = await _cliente.PutAsync($"/categorias/{original.Id}", Json(corpo));
+        using var resposta = await _cliente.PutAsync($"/api/categorias/{original.Id}", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Equal([original], await _cliente.ListarCategoriasAsync());
@@ -308,7 +308,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [InlineData("""{"nome":" \u0301 "}""")]
     public async Task Cadastrar_NomeSoComAcento_Retorna400SemGravar(string corpo)
     {
-        using var resposta = await _cliente.PostAsync("/categorias", Json(corpo));
+        using var resposta = await _cliente.PostAsync("/api/categorias", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Empty(await _cliente.ListarCategoriasAsync());
@@ -322,7 +322,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     {
         var original = await _cliente.CadastrarCategoriaAsync("Alimentação");
 
-        using var resposta = await _cliente.PutAsync($"/categorias/{original.Id}", Json(corpo));
+        using var resposta = await _cliente.PutAsync($"/api/categorias/{original.Id}", Json(corpo));
 
         await resposta.VerificarErrosNosCamposAsync("nome");
         Assert.Equal([original], await _cliente.ListarCategoriasAsync());
@@ -332,7 +332,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
     [Fact]
     public async Task Cadastrar_NomeComLetraEAcentoCombinante_Retorna201()
     {
-        using var resposta = await _cliente.PostAsync("/categorias", Json("""{"nome":"Sau\u0301de"}"""));
+        using var resposta = await _cliente.PostAsync("/api/categorias", Json("""{"nome":"Sau\u0301de"}"""));
 
         var categoria = await resposta.LerAsync<CategoriaRecebida>(HttpStatusCode.Created);
         Assert.Equal("Sau\u0301de", categoria.Nome);
@@ -346,7 +346,7 @@ public sealed class CategoriasEndpointsTestes : IDisposable
         var original = await _cliente.CadastrarCategoriaAsync("Alimentação");
 
         using var resposta = await _cliente.PutAsync(
-            $"/categorias/{original.Id}", Json("""{"nome":"Sau\u0301de"}"""));
+            $"/api/categorias/{original.Id}", Json("""{"nome":"Sau\u0301de"}"""));
 
         var esperada = new CategoriaRecebida(original.Id, "Sau\u0301de");
         Assert.Equal(esperada, await resposta.LerAsync<CategoriaRecebida>(HttpStatusCode.OK));

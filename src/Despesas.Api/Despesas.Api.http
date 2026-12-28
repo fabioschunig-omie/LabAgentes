@@ -4,7 +4,7 @@ GET {{Despesas.Api_HostAddress}}/saude
 Accept: application/json
 
 ### Cadastrar categoria
-POST {{Despesas.Api_HostAddress}}/categorias
+POST {{Despesas.Api_HostAddress}}/api/categorias
 Content-Type: application/json
 
 {
@@ -12,11 +12,11 @@ Content-Type: application/json
 }
 
 ### Listar categorias
-GET {{Despesas.Api_HostAddress}}/categorias
+GET {{Despesas.Api_HostAddress}}/api/categorias
 Accept: application/json
 
 ### Cadastrar despesa (use o id devolvido no cadastro da categoria)
-POST {{Despesas.Api_HostAddress}}/despesas
+POST {{Despesas.Api_HostAddress}}/api/despesas
 Content-Type: application/json
 
 {
@@ -27,11 +27,11 @@ Content-Type: application/json
 }
 
 ### Listar despesas do mês
-GET {{Despesas.Api_HostAddress}}/despesas?mes=2026-12
+GET {{Despesas.Api_HostAddress}}/api/despesas?mes=2026-12
 Accept: application/json
 
 ### Renomear categoria
-PUT {{Despesas.Api_HostAddress}}/categorias/1
+PUT {{Despesas.Api_HostAddress}}/api/categorias/1
 Content-Type: application/json
 
 {
@@ -39,4 +39,4 @@ Content-Type: application/json
 }
 
 ### Excluir categoria (retorna 409 se houver despesas vinculadas)
-DELETE {{Despesas.Api_HostAddress}}/categorias/1
+DELETE {{Despesas.Api_HostAddress}}/api/categorias/1

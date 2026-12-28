@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<!--
+  Protótipo da tela de categorias. Referência visual e de uso, não código de produção.
+  Os dados são fictícios e ficam em memória: recarregar a página desfaz tudo.
+
+  Estados, abertos pelo endereço:
+  #lista #vazio #carregando #erro #salvando #sucesso #erro-cadastro #renomear #erro-renomear
+  #excluir #em-uso #nao-encontrada #falha-ao-salvar #erro-servidor
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categorias</title>
+<style>
+  :root {
+    --fundo: #f6f7f9;
+    --superficie: #ffffff;
+    --texto: #1f2430;
+    --borda: #d9dce2;
+    --borda-campo: #767c88;
+    --destaque: #1f5fa8;
+    --destaque-forte: #174a84;
+    --perigo: #b3261e;
+    --perigo-forte: #8c1d17;
+    --bloqueado-fundo: #e6e8ec;
+    --bloqueado-texto: #535a67;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { scroll-padding: 4rem 0 1rem; }
+
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 1rem/1.5 system-ui, "Segoe UI", sans-serif;
+  }
+
+  main {
+    max-width: 45rem;
+    margin: 0 auto;
+    padding: 2.5rem 1rem;
+  }
+
+  h1 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; }
+  p { margin: 0; }
+
+  /* Campos e botões */
+
+  label { display: block; margin-bottom: .25rem; font-weight: 600; }
+
+  .linha-do-campo { display: flex; gap: .5rem; }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 2.5rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--borda-campo);
+    border-radius: 6px;
+    background: var(--superficie);
+    color: inherit;
+    font: inherit;
+  }
+  input[aria-invalid="true"] { border-color: var(--perigo); box-shadow: inset 0 0 0 1px var(--perigo); }
+
+  button {
+    height: 2.5rem;
+    padding: 0 .875rem;
+    border: 1px solid var(--borda-campo);
+    border-radius: 6px;
+    background: var(--superficie);
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  button:hover { background: #eceff3; }
+
+  /* A largura mínima evita que o botão mude de tamanho com "Salvando..." ou "Excluindo...". */
+  .principal, .perigo { min-width: 7.5rem; color: #fff; font-weight: 600; }
+  .principal { border-color: var(--destaque); background: var(--destaque); }
+  .principal:hover { background: var(--destaque-forte); }
+  .perigo { border-color: var(--perigo); background: var(--perigo); }
+  .perigo:hover { background: var(--perigo-forte); }
+
+  button[aria-disabled="true"] {
+    border-color: var(--borda);
+    background: var(--bloqueado-fundo);
+    color: var(--bloqueado-texto);
+    cursor: not-allowed;
+  }
+
+  :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+  .erro { color: var(--perigo); overflow-wrap: anywhere; }
+  form .erro:not(:empty) { margin-top: .375rem; }
+
+  /* Avisos da página. A altura reservada evita que a lista se mova, e a posição fixa no topo
+     mantém o aviso visível depois de renomear um item no fim de uma lista longa. */
+
+  .avisos {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: .5rem 0;
+    pointer-events: none;
+  }
+  #mensagem:not(:empty) {
+    margin-right: 1rem;
+    padding: .375rem .75rem;
+    border: 1px solid #9ccbb0;
+    border-radius: 6px;
+    background: #e8f5ed;
+    color: #17573a;
+  }
+  #mensagem.falha:not(:empty) { border-color: #e6b0ac; background: #fdeeed; color: var(--perigo-forte); }
+
+  /* Lista */
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  ul:not(:empty), .painel {
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--superficie);
+  }
+  .painel { padding: 1.5rem 1rem; }
+  #falha-da-lista button { margin-top: 1rem; }
+
+  li { padding: .625rem .625rem .625rem 1rem; }
+  li + li { border-top: 1px solid var(--borda); }
+
+  .categoria { display: flex; align-items: center; gap: 1rem; }
+  .nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .acoes { display: flex; gap: .5rem; }
+
+  /* Confirmação */
+
+  dialog {
+    width: min(28rem, calc(100% - 2rem));
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    box-shadow: 0 12px 40px rgb(0 0 0 / .3);
+  }
+  dialog::backdrop { background: rgb(20 24 33 / .55); }
+  dialog h2 { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .edicao .acoes { margin: .5rem 0 .25rem; }
+  dialog .acoes { justify-content: flex-end; margin-top: 1.5rem; }
+  #aviso-da-exclusao:not([hidden]) + .erro:not(:empty) { margin-top: .75rem; }
+
+  @media (max-width: 40rem) {
+    main { padding-top: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Categorias</h1>
+
+  <form id="cadastro" novalidate autocomplete="off">
+    <label for="nome-novo">Nome</label>
+    <div class="linha-do-campo">
+      <input id="nome-novo" type="text" aria-describedby="erro-do-cadastro">
+      <button class="principal">Cadastrar</button>
+    </div>
+    <p id="erro-do-cadastro" class="erro" role="alert"></p>
+  </form>
+
+  <div class="avisos">
+    <p id="mensagem" role="status"></p>
+    <p id="carregando" hidden>Carregando categorias...</p>
+  </div>
+
+  <ul id="categorias" aria-label="Categorias"></ul>
+
+  <p id="vazio" class="painel" hidden>Nenhuma categoria cadastrada.</p>
+
+  <div id="falha-da-lista" class="painel" hidden>
+    <p id="texto-da-falha" role="alert"></p>
+    <button id="tentar-de-novo" type="button">Tentar de novo</button>
+  </div>
+</main>
+
+<dialog id="confirmacao" aria-labelledby="pergunta" aria-describedby="aviso-da-exclusao">
+  <h2 id="pergunta"></h2>
+  <p id="aviso-da-exclusao">Esta ação não pode ser desfeita.</p>
+  <p id="erro-da-exclusao" class="erro" role="alert"></p>
+  <div class="acoes">
+    <button id="fechar" type="button" autofocus>Cancelar</button>
+    <button id="confirmar" type="button" class="perigo">Excluir</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+/* ---------- Servidor simulado: só do protótipo ---------- */
+
+const servidor = {
+  demora: 0,
+  // Falhas das próximas chamadas, na ordem: 'rede', '500' ou 'pendente'.
+  falhasAoListar: [],
+  falhasAoGravar: [],
+  proximoId: 8,
+  categorias: [
+    { id: 1, nome: 'Alimentação', emUso: true },
+    { id: 2, nome: 'Transporte', emUso: true },
+    { id: 3, nome: 'Moradia', emUso: true },
+    { id: 4, nome: 'Água' },
+    { id: 5, nome: 'Lazer' },
+    { id: 6, nome: 'Saúde' },
+    { id: 7, nome: 'ManutençãoPreventivaDoCondomínioEdifícioBelaVista1' }
+  ],
+
+  async responder(metodo, caminho, corpo) {
+    const falha = (metodo === 'GET' ? this.falhasAoListar : this.falhasAoGravar).shift();
+    if (falha === 'pendente') await new Promise(() => {});
+    await new Promise(continuar => setTimeout(continuar, this.demora));
+    if (falha === 'rede') throw new TypeError('Failed to fetch');
+    if (falha === '500') {
+      return { status: 500, corpo: { title: 'An error occurred while processing your request.' } };
+    }
+
+    const id = Number(caminho.split('/')[3]);
+    if (metodo === 'GET') return { status: 200, corpo: this.listar() };
+    if (metodo === 'DELETE') return this.excluir(id);
+    return this.gravar(metodo === 'PUT' ? id : null, corpo.nome);
+  },
+
+  normalizar: nome => nome.trim().normalize('NFD').replace(/\p{Mn}/gu, '').toUpperCase(),
+
+  listar() {
+    const chave = c => this.normalizar(c.nome);
+    return this.categorias
+      .map(({ id, nome }) => ({ id, nome }))
+      .sort((a, b) => (chave(a) < chave(b) ? -1 : 1));
+  },
+
+  gravar(id, nome) {
+    const invalido = texto => ({
+      status: 400,
+      corpo: { title: 'One or more validation errors occurred.', errors: { nome: [texto] } }
+    });
+    if (!nome.trim()) return invalido('O nome é obrigatório.');
+    if (nome.trim().length > 50) return invalido('O nome deve ter até 50 caracteres.');
+    if (/[\p{Cs}\uFFFE\uFFFF]/u.test(nome)) return invalido('O nome contém caracteres inválidos.');
+    if (!this.normalizar(nome).trim()) return invalido('O nome não pode ter apenas acentos.');
+
+    const existente = this.categorias.find(c => c.id === id);
+    if (id !== null && !existente) return this.naoEncontrada();
+    if (this.categorias.some(c => c.id !== id && this.normalizar(c.nome) === this.normalizar(nome))) {
+      return { status: 409, corpo: { title: 'Conflict', detail: 'Já existe uma categoria com esse nome.' } };
+    }
+
+    const categoria = existente ?? { id: this.proximoId++ };
+    categoria.nome = nome.trim();
+    if (!existente) this.categorias.push(categoria);
+    return { status: existente ? 200 : 201, corpo: { id: categoria.id, nome: categoria.nome } };
+  },
+
+  excluir(id) {
+    const categoria = this.categorias.find(c => c.id === id);
+    if (!categoria) return this.naoEncontrada();
+    if (categoria.emUso) {
+      return {
+        status: 409,
+        corpo: { title: 'Conflict', detail: 'A categoria tem despesas vinculadas e não pode ser excluída.' }
+      };
+    }
+    this.categorias = this.categorias.filter(c => c !== categoria);
+    return { status: 204 };
+  },
+
+  naoEncontrada: () => ({
+    status: 404,
+    corpo: { title: 'Not Found', detail: 'A categoria não foi encontrada.' }
+  })
+};
+
+/* ---------- Tela ---------- */
+
+const FALHA_AO_CARREGAR =
+  'Não foi possível carregar as categorias. Verifique se a API está em execução e tente de novo.';
+const FALHA_DE_REDE =
+  'Não foi possível falar com o servidor. A alteração pode não ter sido feita. Tente de novo.';
+const ERRO_DO_SERVIDOR = 'O servidor não conseguiu concluir a operação. Tente de novo.';
+
+const elemento = id => document.getElementById(id);
+const cadastro = elemento('cadastro');
+const campoNovo = elemento('nome-novo');
+const erroDoCadastro = elemento('erro-do-cadastro');
+const mensagem = elemento('mensagem');
+const carregando = elemento('carregando');
+const lista = elemento('categorias');
+const vazio = elemento('vazio');
+const falhaDaLista = elemento('falha-da-lista');
+const textoDaFalha = elemento('texto-da-falha');
+const tentarDeNovo = elemento('tentar-de-novo');
+const confirmacao = elemento('confirmacao');
+const avisoDaExclusao = elemento('aviso-da-exclusao');
+const erroDaExclusao = elemento('erro-da-exclusao');
+const fechar = elemento('fechar');
+const confirmar = elemento('confirmar');
+
+let ocupado = false;
+let edicao = null;            // { categoria, item }: a categoria em renomeação
+let categoriaAExcluir = null;
+
+/* Bloqueio: aria-disabled, e não disabled, para que o foco não se perca durante o envio. */
+
+function bloquear(sim) {
+  ocupado = sim;
+  for (const botao of document.querySelectorAll('button')) {
+    if (sim) botao.setAttribute('aria-disabled', 'true');
+    else botao.removeAttribute('aria-disabled');
+  }
+}
+
+function impedirSeOcupado(evento) {
+  if (ocupado && (evento.type === 'submit' || evento.target.closest('button'))) {
+    evento.preventDefault();
+    evento.stopPropagation();
+  }
+}
+document.addEventListener('click', impedirSeOcupado, true);
+document.addEventListener('submit', impedirSeOcupado, true);
+
+/* Chamadas */
+
+async function chamarApi(metodo, caminho, corpo) {
+  let resposta;
+  try {
+    resposta = await servidor.responder(metodo, caminho, corpo);
+  } catch {
+    return { ok: false, mensagem: FALHA_DE_REDE };
+  }
+  const { status, corpo: dados } = resposta;
+  if (status >= 200 && status < 300) return { ok: true, dados };
+
+  const textoDaApi = status < 500 ? dados?.errors?.nome?.[0] ?? dados?.detail : null;
+  return textoDaApi
+    ? { ok: false, status, recusado: true, mensagem: textoDaApi }
+    : { ok: false, status, mensagem: ERRO_DO_SERVIDOR };
+}
+
+async function enviar(botao, textoDoEnvio, ...chamada) {
+  const rotulo = botao.textContent;
+  botao.textContent = textoDoEnvio;
+  bloquear(true);
+  const resultado = await chamarApi(...chamada);
+  bloquear(false);
+  botao.textContent = rotulo;
+  return resultado;
+}
+
+const naoEncontrada = resultado => resultado.recusado && resultado.status === 404;
+
+/* Mensagens */
+
+function mostrarMensagem(texto, falha = false) {
+  mensagem.textContent = texto;
+  mensagem.classList.toggle('falha', falha);
+}
+
+// Só uma recusa da API marca o campo como inválido: falha de rede não é erro do nome.
+function mostrarErroNoCampo(campo, erro, resultado) {
+  erro.textContent = resultado.mensagem;
+  if (resultado.recusado) campo.setAttribute('aria-invalid', 'true');
+  campo.focus();
+}
+
+function limparErroDoCampo(campo, erro) {
+  erro.textContent = '';
+  campo.removeAttribute('aria-invalid');
+}
+
+function limparMensagens() {
+  mostrarMensagem('');
+  limparErroDoCampo(campoNovo, erroDoCadastro);
+}
+
+/* Lista */
+
+async function carregar() {
+  bloquear(true);
+  vazio.hidden = true;
+  falhaDaLista.hidden = true;
+  textoDaFalha.textContent = '';
+  carregando.hidden = false;
+
+  const resultado = await chamarApi('GET', '/api/categorias');
+
+  carregando.hidden = true;
+  if (resultado.ok) {
+    lista.replaceChildren(...resultado.dados.map(criarItem));
+    vazio.hidden = resultado.dados.length > 0;
+  } else {
+    lista.replaceChildren();
+    falhaDaLista.hidden = false;
+    textoDaFalha.textContent = FALHA_AO_CARREGAR;
+  }
+  bloquear(false);
+}
+
+function criar(tag, propriedades, ...filhos) {
+  const novo = Object.assign(document.createElement(tag), propriedades);
+  novo.append(...filhos);
+  return novo;
+}
+
+function criarItem(categoria) {
+  const renomear = criar('button', { type: 'button', textContent: 'Renomear', className: 'renomear' });
+  const excluir = criar('button', { type: 'button', textContent: 'Excluir' });
+  renomear.setAttribute('aria-label', `Renomear ${categoria.nome}`);
+  excluir.setAttribute('aria-label', `Excluir ${categoria.nome}`);
+
+  const item = criar('li', {},
+    criar('div', { className: 'categoria' },
+      criar('span', { className: 'nome', textContent: categoria.nome }),
+      criar('div', { className: 'acoes' }, renomear, excluir)));
+  item.dataset.id = categoria.id;
+
+  renomear.addEventListener('click', () => abrirEdicao(categoria, item));
+  excluir.addEventListener('click', () => abrirConfirmacao(categoria));
+  return item;
+}
+
+const itemDe = id => lista.querySelector(`[data-id="${id}"]`);
+
+function focarRenomear(id) {
+  const destino = itemDe(id)?.querySelector('.renomear')
+    ?? (falhaDaLista.hidden ? campoNovo : tentarDeNovo);
+  destino.focus();
+}
+
+async function avisarNaoEncontrada(id, texto) {
+  itemDe(id)?.remove();
+  mostrarMensagem(texto, true);
+  campoNovo.focus();
+  await carregar();
+}
+
+tentarDeNovo.addEventListener('click', async () => {
+  limparMensagens();
+  await carregar();
+  (falhaDaLista.hidden ? campoNovo : tentarDeNovo).focus();
+});
+
+/* Cadastrar */
+
+cadastro.addEventListener('submit', async evento => {
+  evento.preventDefault();
+  limparMensagens();
+  fecharEdicao();
+
+  campoNovo.readOnly = true;
+  const resultado = await enviar(cadastro.querySelector('button'), 'Salvando...',
+    'POST', '/api/categorias', { nome: campoNovo.value });
+  campoNovo.readOnly = false;
+
+  if (!resultado.ok) {
+    mostrarErroNoCampo(campoNovo, erroDoCadastro, resultado);
+    return;
+  }
+  campoNovo.value = '';
+  campoNovo.focus();
+  mostrarMensagem('Categoria cadastrada.');
+  await carregar();
+});
+
+/* Renomear */
+
+function abrirEdicao(categoria, item) {
+  limparMensagens();
+  fecharEdicao();
+
+  const campo = criar('input', { id: 'nome-em-edicao', type: 'text', value: categoria.nome });
+  campo.setAttribute('aria-describedby', 'erro-da-edicao');
+  const erro = criar('p', { id: 'erro-da-edicao', className: 'erro' });
+  erro.setAttribute('role', 'alert');
+  const salvar = criar('button', { className: 'principal', textContent: 'Salvar' });
+  const cancelar = criar('button', { type: 'button', textContent: 'Cancelar' });
+
+  const formulario = criar('form', { className: 'edicao', noValidate: true, autocomplete: 'off' },
+    criar('label', { htmlFor: campo.id, textContent: 'Nome' }),
+    campo,
+    erro,
+    criar('div', { className: 'acoes' }, salvar, cancelar));
+  formulario.setAttribute('aria-label', `Renomear ${categoria.nome}`);
+
+  const desistir = () => {
+    limparMensagens();
+    fecharEdicao();
+    focarRenomear(categoria.id);
+  };
+  cancelar.addEventListener('click', desistir);
+  formulario.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape' && !ocupado) desistir();
+  });
+
+  formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    limparMensagens();
+    limparErroDoCampo(campo, erro);
+
+    campo.readOnly = true;
+    const resultado = await enviar(salvar, 'Salvando...',
+      'PUT', `/api/categorias/${categoria.id}`, { nome: campo.value });
+    campo.readOnly = false;
+
+    if (naoEncontrada(resultado)) {
+      edicao = null;
+      await avisarNaoEncontrada(categoria.id, resultado.mensagem);
+    } else if (!resultado.ok) {
+      mostrarErroNoCampo(campo, erro, resultado);
+    } else {
+      edicao.categoria = resultado.dados;
+      fecharEdicao();
+      focarRenomear(categoria.id);
+      mostrarMensagem('Categoria renomeada.');
+      await carregar();
+      focarRenomear(categoria.id);
+    }
+  });
+
+  item.replaceChildren(formulario);
+  edicao = { categoria, item };
+  campo.focus();
+  campo.select();
+}
+
+function fecharEdicao() {
+  if (!edicao) return;
+  edicao.item.replaceWith(criarItem(edicao.categoria));
+  edicao = null;
+}
+
+/* Excluir */
+
+function abrirConfirmacao(categoria) {
+  limparMensagens();
+  fecharEdicao();
+  categoriaAExcluir = categoria;
+  elemento('pergunta').textContent = `Excluir a categoria "${categoria.nome}"?`;
+  erroDaExclusao.textContent = '';
+  avisoDaExclusao.hidden = false;
+  confirmar.hidden = false;
+  fechar.textContent = 'Cancelar';
+  // Ao fechar, o próprio <dialog> devolve o foco ao botão que o abriu.
+  confirmacao.showModal();
+}
+
+fechar.addEventListener('click', () => confirmacao.close());
+
+confirmacao.addEventListener('keydown', evento => {
+  if (evento.key === 'Escape' && ocupado) evento.preventDefault();
+});
+
+confirmar.addEventListener('click', async () => {
+  const { id } = categoriaAExcluir;
+  erroDaExclusao.textContent = '';
+  const resultado = await enviar(confirmar, 'Excluindo...', 'DELETE', `/api/categorias/${id}`);
+
+  if (naoEncontrada(resultado)) {
+    confirmacao.close();
+    await avisarNaoEncontrada(id, resultado.mensagem);
+  } else if (!resultado.ok) {
+    erroDaExclusao.textContent = resultado.mensagem;
+    if (resultado.recusado) {
+      avisoDaExclusao.hidden = true;
+      confirmar.hidden = true;
+      fechar.textContent = 'Fechar';
+      fechar.focus();
+    }
+  } else {
+    confirmacao.close();
+    itemDe(id)?.remove();
+    campoNovo.focus();
+    mostrarMensagem('Categoria excluída.');
+    await carregar();
+  }
+});
+
+/* ---------- Estados pelo endereço: só do protótipo ---------- */
+
+const botaoDe = (acao, nome) =>
+  [...document.querySelectorAll('li button')].find(b => b.getAttribute('aria-label') === `${acao} ${nome}`);
+
+function cadastrar(nome) {
+  campoNovo.value = nome;
+  campoNovo.focus();
+  cadastro.requestSubmit();
+}
+
+function renomear(nome, novoNome) {
+  botaoDe('Renomear', nome).click();
+  if (novoNome === undefined) return;
+  const campo = elemento('nome-em-edicao');
+  campo.value = novoNome;
+  campo.form.requestSubmit();
+}
+
+function excluir(nome, confirmando) {
+  const botao = botaoDe('Excluir', nome);
+  botao.focus();
+  botao.click();
+  if (confirmando) {
+    confirmar.focus();
+    confirmar.click();
+  }
+}
+
+// "antes" prepara o servidor; "depois" usa a tela já carregada.
+const ESTADOS = {
+  'lista': {},
+  'vazio': { antes: () => { servidor.categorias = []; } },
+  'carregando': { antes: () => servidor.falhasAoListar.push('pendente') },
+  'erro': { antes: () => servidor.falhasAoListar.push('rede') },
+  'salvando': {
+    antes: () => servidor.falhasAoGravar.push('pendente'),
+    depois: () => cadastrar('Viagens')
+  },
+  'sucesso': { depois: () => cadastrar('Viagens') },
+  'erro-cadastro': { depois: () => cadastrar('saude') },
+  'renomear': { depois: () => renomear('Alimentação') },
+  'erro-renomear': { depois: () => renomear('Alimentação', 'transporte') },
+  'excluir': { depois: () => excluir('Lazer') },
+  'em-uso': { depois: () => excluir('Alimentação', true) },
+  'nao-encontrada': {
+    depois: () => {
+      servidor.categorias = servidor.categorias.filter(c => c.nome !== 'Lazer');
+      renomear('Lazer', 'Passeios');
+    }
+  },
+  'falha-ao-salvar': {
+    antes: () => servidor.falhasAoGravar.push('rede'),
+    depois: () => cadastrar('Viagens')
+  },
+  'erro-servidor': {
+    antes: () => servidor.falhasAoGravar.push('500'),
+    depois: () => excluir('Lazer', true)
+  }
+};
+
+window.addEventListener('hashchange', () => location.reload());
+
+(async () => {
+  const estado = ESTADOS[location.hash.slice(1)] ?? ESTADOS.lista;
+  estado.antes?.();
+  await carregar();
+  estado.depois?.();
+  // Daqui em diante, a demora deixa ver "Salvando...", "Excluindo..." e "Carregando...".
+  setTimeout(() => { servidor.demora = 600; }, 100);
+})();
+</script>
+</body>
+</html>
