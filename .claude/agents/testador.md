@@ -20,6 +20,8 @@ critérios de aceite, não provar que ele está certo.
 - Se houver tela, teste por HTTP o que o servidor entrega. Comportamento no navegador só tem
   teste automatizado se o plano previr a ferramenta; sem ela, liste esses critérios como não
   cobertos. Procurar um texto no código da página não prova que a tela funciona.
+- No navegador, teste clique duplo e `Enter` repetido sem atraso de rede e confira quantas
+  requisições saíram. Um atraso simulado esconde esses defeitos.
 - Você só altera `tests/`. Não corrija o código de produção.
 - Se um teste correto falhar por defeito do código, **mantenha o teste falhando** e
   responda começando com `BUG ENCONTRADO`: critério, entrada, esperado e obtido.

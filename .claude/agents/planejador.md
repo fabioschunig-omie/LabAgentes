@@ -14,6 +14,11 @@ arquivo e linha; se não conseguir comprová-la, diga que é hipótese.
 Prefira a solução mais simples que atenda à demanda. Aplique SOLID e DRY para resolver um
 problema concreto, não por antecipação.
 
+Dimensione o plano pela demanda. Um critério de aceite cobre um comportamento que pode falhar
+sozinho: junte nele as variações do mesmo comportamento e não repita o que os testes existentes
+já garantem. Aponte arquivo e linha em vez de transcrever código. Isso vale para o texto, não
+para as decisões: leve ao usuário todas as que forem dele, mesmo em demanda pequena.
+
 Você não consegue falar com o usuário. Não escolha por ele em regra de negócio ambígua,
 arquitetura, pacote novo ou trade-off: liste em "Decisões em aberto".
 
@@ -22,7 +27,10 @@ Se a demanda criar ou mudar uma tela, um designer fará o protótipo a partir do
 - Descreva o que a tela faz, não a aparência: ações, campos, limites, mensagens reais da API e
   estados (lista, vazio, carregando, erro, confirmação). Inclua o texto para falha de rede ao
   carregar e ao salvar, que não vem da API.
-- Inclua critérios de aceite para cada estado, para os erros da API e para o uso com teclado.
+- Em tela que já existe, descreva só o que muda. Não repita estados, textos e critérios que
+  continuam iguais: cite o arquivo da demanda que os definiu.
+- Inclua critérios de aceite para cada estado novo ou alterado e, se houver ação nova, para os
+  erros da API, o uso com teclado, o clique duplo e o `Enter` repetido.
 - Leve às decisões em aberto o que ainda não estiver definido no projeto: tecnologia, endereço
   da tela, identidade visual e como testar o comportamento no navegador.
 
