@@ -54,10 +54,25 @@ repositórios têm interface. Casos esperados (inválido, não encontrado, confl
 Mudanças de arquitetura entram no plano da demanda, com prós e contras, e são aprovadas
 pelo usuário.
 
+## Equipe de agentes
+
+A skill `/demanda`, os agentes e as travas são comuns a vários projetos: a origem é o
+repositório `C:\src\EquipeAgentes`, instalado em `~/.claude`. Este projeto guarda só o que é
+dele:
+
+- este `CLAUDE.md`, que os agentes seguem para linguagem, comandos e convenções;
+- `.claude/equipe.json`, com os comandos que as travas executam e as pastas de cada papel.
+  Se um comando de verificação ou uma dessas pastas mudar, atualize os dois arquivos;
+- `.claude/settings.json`, com as permissões.
+
+Não crie em `.claude/agents` um agente com nome da equipe: o do projeto substitui o comum
+inteiro, inclusive as travas.
+
 ## Convenções
 
 - Nomes de domínio, testes, mensagens e commits em português.
 - Nome de teste: `Metodo_Cenario_ResultadoEsperado`.
 - Valores monetários em `decimal`, nunca `double` ou `float`.
 - Erros da API no formato `ProblemDetails`.
+- Endpoints são testados com `WebApplicationFactory`.
 - Pacote NuGet novo só se estiver previsto no plano aprovado.
