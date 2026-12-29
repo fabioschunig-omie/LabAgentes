@@ -58,10 +58,11 @@ resposta no arquivo da demanda. Não decida por ele.
 
 - Rode você mesmo `./dotnet.cmd test`. Não confie só no relato dos agentes.
 - Se houver tela, execute a API com o banco temporário descrito no `CLAUDE.md` e use a tela no
-  navegador embutido: cada ação, cada mensagem de erro e o uso só com o teclado. Compare com o
-  protótipo. Sem navegador, capture as imagens com `.claude/ferramentas/capturar-tela.ps1` e
-  informe que as interações ficaram para a validação manual. Defeito encontrado aqui volta ao
-  `desenvolvedor`, dentro do mesmo limite de rodadas.
+  navegador embutido: cada ação, cada mensagem de erro, o uso só com o teclado e, sem atraso de
+  rede, clique duplo e `Enter` repetido. Compare com o protótipo. Sem navegador, capture as
+  imagens com `.claude/ferramentas/capturar-tela.ps1` e informe que as interações ficaram para a
+  validação manual. Defeito encontrado aqui volta ao `desenvolvedor`, dentro do mesmo limite de
+  rodadas.
 - Complete o arquivo da demanda: resultado, impactos, roteiro de validação manual e pendências.
 - Com tudo passando, faça um commit local na branch. Não faça push nem merge.
 - Apresente ao usuário: o que mudou, o resultado real dos testes, os apontamentos do

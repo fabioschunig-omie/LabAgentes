@@ -18,6 +18,10 @@ o visual consistente com eles.
 - As ações funcionam em memória: o usuário precisa conseguir usar a tela, não só vê-la.
 - Cada estado abre direto pelo endereço, para ser conferido e capturado: `#lista`, `#vazio`,
   `#carregando`, `#erro` e os demais que o plano pedir, como `#excluir`.
+- Os dados simulados respondem na hora. Atraso artificial esconde os defeitos de clique duplo e
+  `Enter` repetido; para mostrar a espera, use um estado parado, como `#carregando` ou `#salvando`.
+- Clique duplo e `Enter` repetido valem como uma ação só e não acionam o que surgir no lugar do
+  botão, como o "Excluir" de uma confirmação.
 - Textos em português, os mesmos da API quando houver.
 - Tudo funciona só com o teclado: foco visível, `label` em cada campo, `Esc` fecha diálogos e
   o foco volta para onde estava. Contraste mínimo de 4,5:1 nos textos.

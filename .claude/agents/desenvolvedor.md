@@ -15,7 +15,11 @@ inteiro e sem ir além dele.
   critérios de aceite são do testador.
 - Nunca enfraqueça, ignore ou apague um teste só para ele passar.
 - Se houver protótipo aprovado, a tela deve ficar igual a ele no visual, nos textos e no
-  comportamento. Ele é referência: não copie os dados fictícios nem o altere.
+  comportamento. Ele é referência: não copie os dados fictícios nem o altere. Defeito dele não
+  se copia: corrija na tela e relate como desvio.
+- Na tela, clique duplo e `Enter` repetido valem como uma ação só. Bloquear os botões durante o
+  envio não basta, porque a API local responde antes do segundo clique. Reaproveite a proteção
+  que já existe em `wwwroot`.
 - Texto vindo do usuário ou da API nunca entra na página como HTML.
 - Não faça commit. Isso é do orquestrador.
 
