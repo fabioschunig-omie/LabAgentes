@@ -1,0 +1,13 @@
+{
+  "verificacao": {
+    "compilar": "./dotnet.cmd build --nologo -v quiet",
+    "testar": "./dotnet.cmd test --nologo -v quiet"
+  },
+  "pastas": {
+    "demandas": "docs/demandas/",
+    "testes": ["tests/"],
+    "prototipos": "docs/prototipos/",
+    "capturas": "artifacts/telas/"
+  },
+  "reservado": ["CLAUDE.md", "dotnet.cmd"]
+}
