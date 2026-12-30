@@ -56,7 +56,7 @@ pelo usuário.
 
 ## Equipe de agentes
 
-A skill `/demanda`, os agentes e as travas são comuns a vários projetos: a origem é o
+A skill `/equipe`, os agentes e as travas são comuns a vários projetos: a origem é o
 repositório `C:\src\EquipeAgentes`, instalado em `~/.claude`. Este projeto guarda só o que é
 dele:
 
